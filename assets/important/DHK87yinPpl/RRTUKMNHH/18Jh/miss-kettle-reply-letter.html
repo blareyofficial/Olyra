@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7eef2">
+  <meta name="description" content="A thank-you letter for Miss Kettle.">
   <title>To My Favourite Miss Kettle</title>
   <style>
     :root {
@@ -22,7 +23,8 @@
       background: #f7eef2;
       color: var(--ink);
       font-family: Georgia, "Times New Roman", serif;
-      line-height: 1.75;
+      font-size: 17px;
+      line-height: 1.8;
     }
     main {
       width: min(100%, 780px);
@@ -50,7 +52,7 @@
     }
     .heart {
       display: block;
-      margin: 12px 0 30px;
+      margin: 12px 0 34px;
       color: var(--rose);
       font-size: 1.5rem;
       text-align: center;
@@ -59,27 +61,29 @@
     .salutation { font-size: 1.15rem; }
     section {
       margin: 30px 0;
-      padding: 20px 22px;
+      padding: 22px 24px;
       background: var(--rose-soft);
       border-left: 4px solid var(--rose);
       border-radius: 8px;
     }
     h2 {
-      margin: 0 0 10px;
+      margin: 0 0 12px;
       color: var(--rose);
       font: 700 1rem/1.4 system-ui, sans-serif;
     }
-    .prompt {
+    .memory-list {
       margin: 0;
-      color: var(--muted);
-      font-style: italic;
+      padding-left: 1.35rem;
     }
+    .memory-list li { padding-left: .25rem; }
+    .memory-list li + li { margin-top: .35rem; }
     .closing { margin-top: 34px; }
     .signature {
-      margin-top: 22px;
+      margin-top: 24px;
       color: var(--rose);
       font-size: 1.25rem;
       font-weight: bold;
+      line-height: 1.5;
     }
     footer {
       margin-top: 42px;
@@ -89,10 +93,22 @@
       font: .8rem/1.5 system-ui, sans-serif;
       text-align: center;
     }
+    @media (max-width: 520px) {
+      body { padding: 16px 10px; font-size: 16px; }
+      main { padding: 28px 22px; }
+      section { padding: 18px; }
+    }
     @media print {
       body { padding: 0; background: white; }
-      main { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+      main {
+        width: 100%;
+        padding: 24px;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
       section { break-inside: avoid; }
+      footer { margin-top: 28px; }
     }
   </style>
 </head>
@@ -100,32 +116,34 @@
   <main>
     <p class="top-note">A little thank-you letter</p>
     <h1>To my favourite Miss Kettle</h1>
-    <span class="heart" aria-label="heart">♥</span>
+    <span class="heart" role="img" aria-label="heart">♥</span>
 
     <p class="salutation">Dear Miss Kettle,</p>
 
     <p>First of all, thank you so much for your lovely letter. It genuinely meant a lot to me.</p>
     <p>I wanted to write back because I also want you to know how much these past three years have meant to me.</p>
 
-    <section>
-      <h2>Some of my favourite memories with you</h2>
-      <p class="prompt">•Moving to Year 6.
-                        •Having you with me.
-                        •The times where we had a laugh.</p>
+    <section aria-labelledby="memories-heading">
+      <h2 id="memories-heading">Some of my favourite memories with you</h2>
+      <ul class="memory-list">
+        <li>Moving to Year 6.</li>
+        <li>Having you with me.</li>
+        <li>The times where we had a laugh.</li>
+      </ul>
     </section>
 
-    <section>
-      <h2>What you've meant to me</h2>
-      <p class="prompt">You helped me through hard times, you helped me when I was stressed, you helped me every time it was hard, Thank you.</p>
+    <section aria-labelledby="meaning-heading">
+      <h2 id="meaning-heading">What you've meant to me</h2>
+      <p>You helped me through hard times, you helped me when I was stressed, you helped me every time it was hard. Thank you.</p>
     </section>
 
-    <section>
-      <h2>Things I want to thank you for</h2>
-      <p class="prompt">I am extremely grateful for all the times we had a laugh, when you helped me when I struggled.</p>
+    <section aria-labelledby="thanks-heading">
+      <h2 id="thanks-heading">Things I want to thank you for</h2>
+      <p>I am extremely grateful for all the times we had a laugh, when you helped me when I struggled.</p>
     </section>
 
-    <section>
-      <h2>What's next</h2>
+    <section aria-labelledby="next-heading">
+      <h2 id="next-heading">What's next</h2>
       <p>Even though you're moving downstairs, I'll still come and say hello! I'll make sure to keep you updated on how I'm getting on.</p>
       <p>I hope you enjoy your new role in Nursery, and I wish you all the best!</p>
     </section>
