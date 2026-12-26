@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7eef2">
+  <title>To My Favourite Miss Kettle</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #342b32;
+      --muted: #786b75;
+      --paper: #fffdfd;
+      --rose: #a64d70;
+      --rose-soft: #f8eaf0;
+      --line: #ead9e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 40px 18px;
+      background: #f7eef2;
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.75;
+    }
+    main {
+      width: min(100%, 780px);
+      margin: 0 auto;
+      padding: clamp(28px, 6vw, 64px);
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 16px 48px rgba(76, 43, 60, .09);
+    }
+    .top-note {
+      margin: 0 0 12px;
+      color: var(--rose);
+      font: 700 .78rem/1.4 system-ui, sans-serif;
+      letter-spacing: .13em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      color: var(--rose);
+      font-size: clamp(2rem, 6vw, 3rem);
+      line-height: 1.15;
+      text-align: center;
+    }
+    .heart {
+      display: block;
+      margin: 12px 0 30px;
+      color: var(--rose);
+      font-size: 1.5rem;
+      text-align: center;
+    }
+    p { margin: 0 0 1.15em; }
+    .salutation { font-size: 1.15rem; }
+    section {
+      margin: 30px 0;
+      padding: 20px 22px;
+      background: var(--rose-soft);
+      border-left: 4px solid var(--rose);
+      border-radius: 8px;
+    }
+    h2 {
+      margin: 0 0 10px;
+      color: var(--rose);
+      font: 700 1rem/1.4 system-ui, sans-serif;
+    }
+    .prompt {
+      margin: 0;
+      color: var(--muted);
+      font-style: italic;
+    }
+    .closing { margin-top: 34px; }
+    .signature {
+      margin-top: 22px;
+      color: var(--rose);
+      font-size: 1.25rem;
+      font-weight: bold;
+    }
+    footer {
+      margin-top: 42px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font: .8rem/1.5 system-ui, sans-serif;
+      text-align: center;
+    }
+    @media print {
+      body { padding: 0; background: white; }
+      main { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+      section { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="top-note">A little thank-you letter</p>
+    <h1>To my favourite Miss Kettle</h1>
+    <span class="heart" aria-label="heart">♥</span>
+
+    <p class="salutation">Dear Miss Kettle,</p>
+
+    <p>First of all, thank you so much for your lovely letter. It genuinely meant a lot to me.</p>
+    <p>I wanted to write back because I also want you to know how much these past three years have meant to me.</p>
+
+    <section>
+      <h2>Some of my favourite memories with you</h2>
+      <p class="prompt">[Write about funny moments, things you've done together, or memories you'll never forget.]</p>
+    </section>
+
+    <section>
+      <h2>What you've meant to me</h2>
+      <p class="prompt">[Write about how she has supported you, helped you, and made a difference in your school life.]</p>
+    </section>
+
+    <section>
+      <h2>Things I want to thank you for</h2>
+      <p class="prompt">[Write about specific things you're grateful for.]</p>
+    </section>
+
+    <section>
+      <h2>What's next</h2>
+      <p>Even though you're moving downstairs, I'll still come and say hello! I'll make sure to keep you updated on how I'm getting on.</p>
+      <p>I hope you enjoy your new role in Nursery, and I wish you all the best!</p>
+    </section>
+
+    <p class="closing">Thank you for being such an important part of my journey over these past three years.</p>
+    <p>I'll never forget our time together.</p>
+
+    <p class="signature">From,<br>Mason ♥</p>
+
+    <footer>Made with gratitude · Three years of memories</footer>
+  </main>
+</body>
+</html>
