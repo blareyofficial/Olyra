@@ -8,7 +8,7 @@ export async function onRequest(context) {
   if (parts.length !== 1) return response;
 
   const slug = parts[0].toLowerCase();
-  if (!/^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])?$/.test(slug)) return response;
+  if (!/^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(slug)) return response;
 
   const links = context.env?.URL_LINKS;
   if (!links) return response;
