@@ -39,7 +39,8 @@ Check KV permissions, namespace binding names, and preview/production configurat
 ## External services
 
 - **KLIPY:** GIF search, called from a server-side proxy using `KLIPY_API_KEY`.
-- **QRCode.js CDN:** browser-side QR rendering library used by Olyra URL. QR content is passed to the library in the browser, not to a QR image-generation API.
+- **QRCode.js CDN:** browser-side QR rendering library used by the Olyra URL page. QR content is passed to the library in the browser, not to a QR image-generation API.
+- **QR Server:** still used by the legacy `GET /tools/url/api?qrcode=yes` compatibility endpoint; the main Olyra URL page does not use it.
 - **Cloudflare Pages:** hosts static assets and serverless functions.
 - **Cloudflare KV:** stores chat payloads and Olyra URL slug mappings when configured.
 - **Base44:** hosts the linked Search app.
