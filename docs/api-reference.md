@@ -4,27 +4,36 @@ This page documents routes visible in the current repository. All paths are rela
 
 ## `POST /api/shorten`
 
-Creates a short URL through is.gd.
+Creates an Olyra-owned short URL using the Cloudflare KV binding named `URL_LINKS`.
 
 **Request**
 ```json
-{ "url": "https://example.com/a/path" }
+{ "url": "https://example.com/a/path", "slug": "optional-custom-slug" }
 ```
+
+- `url` is required, must be a valid HTTP(S) URL, and cannot exceed 8,192 characters.
+- `slug` is optional. Custom slugs are lowercased and must contain 3–40 letters, numbers, or hyphens, beginning and ending with a letter or number.
+- Reserved root paths such as `api`, `tools`, and `games` cannot be used.
+- If no slug is supplied, the function generates a random eight-character slug.
+- Slugs are stored as `slug:<slug>` in `URL_LINKS`; mappings do not expire automatically.
+- The API checks whether a slug exists before writing it. KV is eventually consistent, so this is not a transactional guarantee against simultaneous competing requests.
+- The `URL_LINKS` KV binding must be configured. The endpoint returns `503` if it is missing.
 
 **Success**
 ```json
-{ "shortUrl": "https://is.gd/..." }
+{
+  "ok": true,
+  "slug": "my-link",
+  "shortUrl": "https://olyra.env.pm/my-link",
+  "destination": "https://example.com/a/path"
+}
 ```
 
-**Behavior**
-- Accepts POST and OPTIONS.
-- Validates URL syntax and permits only `http:` and `https:`.
-- Rejects URL strings longer than 8,192 characters.
-- Sends the normalized URL to is.gd.
-- Returns `Cache-Control: no-store` and permissive CORS headers.
-- Returns JSON errors for invalid input, upstream errors, or invalid upstream responses.
+Typical status codes: `200` success, `400` invalid input, `405` unsupported method, `409` slug already taken, `413` URL too long, `503` KV unavailable or not configured.
 
-Typical status codes: `200` success, `400` invalid request, `405` unsupported method, `413` URL too long, `422` is.gd rejected the URL, `502` upstream unavailable or malformed response.
+## Root-level short-link redirects
+
+A request to `/<slug>` is resolved by the Pages catch-all function after static assets/routes have been checked. If the slug exists in `URL_LINKS`, Olyra returns an HTTP 302 redirect to its validated HTTP(S) destination. Unknown paths continue to the site's normal 404 response.
 
 ## `GET /tools/url/api?url=...&qrcode=yes`
 
@@ -32,7 +41,7 @@ Convenience endpoint for shortening a URL.
 
 - `url` is required.
 - If the value has no HTTP(S) prefix, HTTPS is added.
-- `qrcode` enables a QR image URL for values `yes`, `true`, or `1`.
+- `qrcode` enables a QR image URL in the response for values `yes`, `true`, or `1`.
 - Calls `/api/shorten` internally.
 
 Success response resembles:
@@ -40,12 +49,12 @@ Success response resembles:
 {
   "ok": true,
   "url": "https://example.com/",
-  "shortUrl": "https://is.gd/...",
-  "qrCode": "https://api.qrserver.com/v1/create-qr-code/?..."
+  "shortUrl": "https://olyra.env.pm/abcdefgh",
+  "qrCode": "..."
 }
 ```
 
-The `qrCode` field is omitted unless requested.
+The optional QR response remains a compatibility URL field; the Olyra URL page itself renders customizable QR codes in the browser.
 
 ## `GET /api/chat?room=<room-id>&since=<number>`
 
@@ -89,14 +98,7 @@ Creates a short invite URL for an Olyra Chat room.
 { "url": "https://your-olyra-origin/tools/chat/?room=...#ENCRYPTION_KEY" }
 ```
 
-The function checks that the URL uses HTTP(S), its path begins with `/tools/chat`, and it contains both a room query parameter and a non-empty fragment key. It requests an is.gd alias using an `olyralink` prefix plus a random 4–6-character suffix. It retries up to five times when the alias is already taken.
-
-**Success**
-```json
-{ "shortUrl": "https://is.gd/olyralinkXXXX" }
-```
-
-Treat the complete invite link as a secret because it grants access to the room and includes the key in the URL fragment.
+The function checks that the URL uses HTTP(S), its path begins with `/tools/chat`, and it contains both a room query parameter and a non-empty fragment key. It requests an is.gd alias using an `olyralink` prefix plus a random 4–6-character suffix. Treat the complete invite link as a secret because it grants access to the room and includes the key in the URL fragment.
 
 ## `GET /api/chat/file?room=<room-id>&id=<file-id>`
 
@@ -175,7 +177,7 @@ Runs a bounded 2D gravity simulation.
 - Steps: integer 1–8.
 - Time step: 0.01–0.1.
 - Position: −3,000 to 3,000 on each axis.
-- Velocity: −1,000 to 1,000 on each axis.
+- Velocity: −1,000 to 1,000.
 - Mass: 0.1–10,000.
 - Radius: 1–60.
 - Color: six-digit hex color such as `#ffe48a`.
