@@ -1,15 +1,17 @@
 const ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
-const RESERVED = new Set(["api", "tools", "games", "assets", "docs", "founders", "functions", "favicon.ico", "robots.txt", "sitemap.xml"]);
-const json = (data, status = 200) => new Response(JSON.stringify(data), {
-  status,
-  headers: {
-    "content-type": "application/json; charset=utf-8",
-    "access-control-allow-origin": "*",
-    "access-control-allow-methods": "POST, OPTIONS",
-    "access-control-allow-headers": "content-type",
-    "cache-control": "no-store"
-  }
-});
+const RESERVED = new Set([
+  "api", "tools", "games", "assets", "docs", "founders", "functions",
+  "favicon.ico", "robots.txt", "sitemap.xml", "index.html", "styles.css",
+  "brands.css", "olyralogo.svg", "license", "readme.md"
+]);
+const headers = {
+  "content-type": "application/json; charset=utf-8",
+  "access-control-allow-origin": "*",
+  "access-control-allow-methods": "POST, OPTIONS",
+  "access-control-allow-headers": "content-type",
+  "cache-control": "no-store"
+};
+const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers });
 
 function randomSlug(length = 8) {
   const bytes = crypto.getRandomValues(new Uint8Array(length));
@@ -18,12 +20,12 @@ function randomSlug(length = 8) {
 
 function validSlug(value) {
   return typeof value === "string" &&
-    /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])?$/.test(value) &&
+    /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(value) &&
     !RESERVED.has(value);
 }
 
 export async function onRequest(context) {
-  if (context.request.method === "OPTIONS") return json({}, 204);
+  if (context.request.method === "OPTIONS") return new Response(null, { status: 204, headers });
   if (context.request.method !== "POST") return json({ error: "Method not allowed." }, 405);
 
   const links = context.env?.URL_LINKS;
