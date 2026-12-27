@@ -9,8 +9,9 @@ Browser
   ├── /                    → index.html + styles.css + brands.css
   ├── /tools/               → tool index
   │    ├── /search/         → link to external Base44 application
-  │    ├── /url/            → URL form + QR presentation
+  │    ├── /url/            → native short-link form + browser QR customization
   │    └── /chat/           → browser encryption + chat UI
+  ├── /<slug>               → URL_LINKS KV lookup + HTTP redirect
   ├── /games/               → game library + Canvas 2D rendering
   └── /api/...              → Cloudflare Pages Functions
         ├── /api/shorten
@@ -21,34 +22,34 @@ Browser
         └── /api/games/space
 ```
 
-The route-to-file mapping is supplied by Cloudflare Pages Functions conventions: a JavaScript file under `functions/` maps to a URL based on its path. For example, `functions/api/chat.js` serves `/api/chat`; `functions/api/chat/file.js` serves `/api/chat/file`.
+The root catch-all Pages Function calls `context.next()` first so existing static assets and routes retain priority. Only unresolved single-segment paths are checked as short-link slugs.
 
 ## Technology choices
 
 ### Frontend
 - Semantic HTML pages are the entry points.
 - CSS handles layout, responsive behavior, themes, and component styling.
-- Browser JavaScript handles forms, encryption, chat polling, game state, and rendering.
+- Browser JavaScript handles forms, encryption, chat polling, QR customization, and rendering.
+- Olyra URL uses QRCode.js in the browser for QR rendering; colours, size, and an optional centre logo are applied client-side.
 - The game library uses the Canvas 2D API plus DOM-based controls.
 - The chat uses the browser Web Crypto API for AES-GCM encryption.
 
-No frontend framework such as React or Vue, package manager, bundler, or transpilation step is declared in the root project files inspected for this documentation. Avoid adding instructions that assume one exists unless the repository changes.
+No frontend framework such as React or Vue, package manager, bundler, or transpilation step is declared in the root project files inspected. Avoid adding instructions that assume one exists unless the repository changes.
 
 ### Server-side
-Cloudflare Pages Functions provide server-side request validation, external API calls, encrypted-payload storage, and simulation calculations. Functions use standard Web APIs such as `Request`, `Response`, `URL`, `fetch`, and `crypto`.
+Cloudflare Pages Functions provide server-side request validation, URL slug creation and redirects, external API calls, encrypted-payload storage, and simulation calculations. Functions use standard Web APIs such as `Request`, `Response`, `URL`, `fetch`, and `crypto`.
 
-### Storage
-The chat functions look for a Cloudflare KV binding named `CHAT_ROOMS`. Message records use keys in the form `room:<room-id>`; encrypted attachments use keys in the form `chat-file:<room-id>:<file-id>`. Both use a 24-hour TTL in the current implementation.
+## Storage
+- `CHAT_ROOMS` stores chat room messages and encrypted attachment payloads. Chat message records use `room:<room-id>`; encrypted attachments use `chat-file:<room-id>:<file-id>`.
+- `URL_LINKS` stores Olyra URL mappings as `slug:<slug>` → destination URL. Mappings have no automatic expiration and require a separate KV namespace binding.
+- Without the relevant KV binding, in-memory fallbacks are not durable and are not shared across worker instances.
 
-Without the KV binding, the message and file endpoints use process-local `Map` objects. That fallback is useful only for limited local testing: it is not durable and is not shared across different workers or instances.
-
-### External services
-- **is.gd:** URL shortening for Olyra URL and Olyra Chat invite aliases.
+## External services
 - **KLIPY:** GIF search, called from a server-side proxy using `KLIPY_API_KEY`.
-- **QR Server:** Generates the QR-code image URL used by the URL interface.
-- **Base44:** Hosts the linked Olyra Search application.
-- **Cloudflare Pages:** Hosts static assets and serverless functions.
-- **Cloudflare KV:** Stores encrypted chat payloads and encrypted attachment payloads when configured.
+- **QRCode.js CDN:** browser-side QR rendering library. The QR destination is passed to the browser library rather than a QR image API. The library itself is loaded from a CDN.
+- **Cloudflare Pages:** hosts static assets and serverless functions.
+- **Cloudflare KV:** stores encrypted chat payloads and Olyra URL slug mappings when configured.
+- **Base44:** hosts the linked Search app.
 
 External services can have their own availability, logging, rate limits, and privacy practices. Olyra cannot promise their behavior on their behalf.
 
@@ -60,8 +61,9 @@ External services can have their own availability, logging, rate limits, and pri
 ├── founders/
 │   └── index.html              # Founder information page
 ├── functions/
+│   ├── [[path]].js             # Root-level Olyra URL redirects
 │   └── api/
-│       ├── shorten.js          # URL shortening proxy
+│       ├── shorten.js          # Native Olyra URL creation
 │       ├── chat.js             # Encrypted room message endpoint
 │       ├── chat/
 │       │   ├── share.js        # Short invite-link creation
@@ -70,35 +72,31 @@ External services can have their own availability, logging, rate limits, and pri
 │       └── games/
 │           └── space.js        # Bounded 2D gravity simulation
 ├── games/
-│   ├── index.html              # Game library interface
-│   ├── games.css               # Game page and dialog styles
-│   └── games.js                # Game logic and rendering
 ├── tools/
-│   ├── index.html              # Tool directory
-│   ├── chat/
-│   │   └── index.html          # Chat interface and client logic
-│   ├── search/
-│   │   └── index.html          # Link to hosted Search app
+│   ├── chat/index.html
+│   ├── search/index.html
 │   └── url/
-│       ├── index.html          # URL shortener interface
+│       ├── index.html          # Shortener + QR customization UI
 │       └── api.js              # Optional URL API route under /tools/url/api
-├── index.html                  # Main landing page
-├── styles.css                  # Shared site styling
-├── brands.css                 # Sub-brand and partner styling
-├── OlyraLogo.svg               # Shared brand asset
-├── LICENSE                     # GNU AGPL v3
-└── README.md
+├── index.html
+├── styles.css
+├── brands.css
+└── OlyraLogo.svg
 ```
 
 This is a map of known important files, not an exhaustive listing of every asset or founder file. Check the repository itself for the current full tree.
 
 ## Request flows
 
-### URL shortening
-1. The browser submits a URL to `POST /api/shorten`.
-2. The function parses and validates the URL, allowing only HTTP and HTTPS.
-3. The function calls is.gd and validates the response.
-4. The browser displays the returned short URL and can construct a QR-code image URL.
+### Olyra URL
+1. The browser submits a destination URL and optional custom slug to `POST /api/shorten`.
+2. The function validates the HTTP(S) destination and slug.
+3. It checks the `URL_LINKS` KV namespace for slug availability and stores the destination under `slug:<slug>`.
+4. The browser displays the native Olyra URL.
+5. The browser renders a customizable QR code locally, with optional Olyra logo overlay, and exports it as PNG.
+6. A visit to `/<slug>` reaches the catch-all Pages Function, which checks KV and redirects to the stored destination.
+
+KV is eventually consistent; checking a slug before writing does not provide a transactional reservation under simultaneous competing requests.
 
 ### Chat messages
 1. A room is identified by a random room ID.
@@ -115,7 +113,7 @@ This is a map of known important files, not an exhaustive listing of every asset
 
 ### Gravity simulation
 1. The game sends a JSON request to `POST /api/games/space`.
-2. The function enforces request-size, object-count, mass, coordinate, velocity, gravity, and integration-step bounds.
+2. The endpoint enforces request-size, object-count, mass, coordinate, velocity, gravity, and integration-step bounds.
 3. It performs a limited 2D numerical integration and calculates kinetic, potential, and total energy values.
 4. The response returns updated bodies and summary statistics.
 
