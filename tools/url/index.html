@@ -1,1 +1,87 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Olyra URL</title><link rel="icon" href="/OlyraLogo.svg"><link rel="stylesheet" href="/styles.css"></head><body><header class="header"><a class="brand" href="/"><img src="/OlyraLogo.svg" alt=""> Olyra</a><a class="outline" href="/tools/">All tools ↗</a></header><main class="tool-page"><p class="eyebrow"><b></b> Olyra URL</p><h1>Make it<br><em>shareable.</em></h1><p class="lede">Shorten a link and turn it into a custom QR code. No account required.</p><form id="shortener"><label for="url">Your long URL</label><div class="form-row"><input id="url" type="url" placeholder="https://example.com/a-very-long-link" required><button type="submit">Shorten ↗</button></div><p id="result" role="status"></p></form><div id="qr" class="qr"></div></main><script>const form=document.querySelector('#shortener'),result=document.querySelector('#result'),qr=document.querySelector('#qr');form.addEventListener('submit',async e=>{e.preventDefault();result.textContent='Working...';try{const r=await fetch('/api/shorten',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:document.querySelector('#url').value})});const d=await r.json();if(!r.ok)throw Error(d.error);result.innerHTML='<a href="'+d.shortUrl+'" target="_blank" rel="noreferrer">'+d.shortUrl+' ↗</a>';qr.innerHTML='<img alt="QR code" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data='+encodeURIComponent(d.shortUrl)+'">'}catch(err){result.textContent=err.message}});</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olyra URL</title><link rel="icon" href="/OlyraLogo.svg"><link rel="stylesheet" href="/styles.css">
+<style>
+.url-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:18px 0}
+.url-options label{display:grid;gap:7px;font-weight:600}
+.url-options input[type=text],.url-options select{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--border,#ccc);border-radius:10px;background:var(--surface,#fff);color:inherit}
+.url-options input[type=color]{width:100%;height:44px;padding:4px;border:1px solid var(--border,#ccc);border-radius:10px;background:var(--surface,#fff)}
+.qr-panel{margin-top:24px;padding:20px;border:1px solid var(--border,#ddd);border-radius:16px}
+.qr-preview{display:grid;place-items:center;min-height:220px;margin:16px auto;padding:16px;background:var(--surface,#fff);border-radius:12px;max-width:fit-content}
+.qr-preview canvas,.qr-preview img{max-width:100%;height:auto}
+.qr-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.fine-print{opacity:.75;font-size:.9rem}
+</style>
+</head>
+<body>
+<header class="header"><a class="brand" href="/"><img src="/OlyraLogo.svg" alt=""> Olyra</a><a class="outline" href="/tools/">All tools ↗</a></header>
+<main class="tool-page">
+<p class="eyebrow"><b></b> Olyra URL</p><h1>Make it<br><em>shareable.</em></h1>
+<p class="lede">Create a short Olyra link, choose its slug, and design a QR code. No account required.</p>
+<form id="shortener">
+<label for="url">Your long URL</label><div class="form-row"><input id="url" type="url" placeholder="https://example.com/a-very-long-link" required><button type="submit">Shorten ↗</button></div>
+<div class="url-options"><label for="slug">Custom slug <span class="fine-print">(optional)</span><input id="slug" type="text" maxlength="40" placeholder="my-awesome-link" autocomplete="off" pattern="[A-Za-z0-9-]{3,40}"></label></div>
+<p id="result" role="status" aria-live="polite"></p>
+</form>
+<section class="qr-panel" id="qr-panel" hidden aria-labelledby="qr-heading">
+<h2 id="qr-heading">Customize your QR code</h2>
+<p class="fine-print">Your QR code is generated in your browser. The destination URL is not sent to a QR-code service.</p>
+<div class="url-options">
+<label for="qr-foreground">QR colour<input id="qr-foreground" type="color" value="#111111"></label>
+<label for="qr-background">Background colour<input id="qr-background" type="color" value="#ffffff"></label>
+<label for="qr-size">Size<select id="qr-size"><option value="180">Small · 180 px</option><option value="300" selected>Medium · 300 px</option><option value="480">Large · 480 px</option><option value="640">Print · 640 px</option></select></label>
+<label for="qr-logo">Centre logo<select id="qr-logo"><option value="yes" selected>Olyra logo</option><option value="no">No logo</option></select></label>
+</div>
+<div class="qr-preview" id="qr-preview"><p class="fine-print">Your QR code will appear here.</p></div>
+<div class="qr-actions"><button type="button" id="download-qr">Download PNG</button></div>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script>
+const form=document.querySelector('#shortener'),result=document.querySelector('#result'),qrPanel=document.querySelector('#qr-panel'),preview=document.querySelector('#qr-preview');
+const controls=['qr-foreground','qr-background','qr-size','qr-logo'].map(id=>document.getElementById(id));
+let currentShortUrl='',renderToken=0;
+function drawQr(){
+  if(!currentShortUrl||!window.QRCode)return;
+  const token=++renderToken,size=Number(document.querySelector('#qr-size').value),dark=document.querySelector('#qr-foreground').value,light=document.querySelector('#qr-background').value,withLogo=document.querySelector('#qr-logo').value==='yes';
+  preview.replaceChildren();
+  const holder=document.createElement('div');preview.append(holder);
+  new QRCode(holder,{text:currentShortUrl,width:size,height:size,colorDark:dark,colorLight:light,correctLevel:QRCode.CorrectLevel.H});
+  setTimeout(()=>{
+    if(token!==renderToken)return;
+    const source=holder.querySelector('canvas');
+    if(!source)return;
+    const output=document.createElement('canvas');output.width=size;output.height=size;
+    const ctx=output.getContext('2d');ctx.drawImage(source,0,0,size,size);
+    if(withLogo){
+      const logo=new Image();logo.onload=()=>{
+        if(token!==renderToken)return;
+        const side=Math.round(size*.19),x=(size-side)/2,y=(size-side)/2,pad=Math.round(side*.16);
+        ctx.fillStyle=light;ctx.fillRect(x-pad,y-pad,side+pad*2,side+pad*2);
+        ctx.drawImage(logo,x,y,side,side);
+        holder.replaceChildren(output);
+      };logo.onerror=()=>holder.replaceChildren(output);logo.src='/OlyraLogo.svg';
+    }else holder.replaceChildren(output);
+  },80);
+}
+form.addEventListener('submit',async e=>{
+  e.preventDefault();result.textContent='Creating your Olyra link…';qrPanel.hidden=true;currentShortUrl='';
+  try{
+    const response=await fetch('/api/shorten',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:document.querySelector('#url').value,slug:document.querySelector('#slug').value})});
+    const data=await response.json();if(!response.ok)throw new Error(data.error||'Unable to create link.');
+    currentShortUrl=data.shortUrl;
+    result.replaceChildren();
+    const link=document.createElement('a');link.href=currentShortUrl;link.target='_blank';link.rel='noopener noreferrer';link.textContent=currentShortUrl+' ↗';result.append(link);
+    const copy=document.createElement('button');copy.type='button';copy.textContent='Copy link';copy.addEventListener('click',async()=>{await navigator.clipboard.writeText(currentShortUrl);copy.textContent='Copied!';setTimeout(()=>copy.textContent='Copy link',1400)});result.append(' ',copy);
+    qrPanel.hidden=false;drawQr();
+  }catch(error){result.textContent=error.message}
+});
+controls.forEach(control=>control.addEventListener('input',drawQr));
+document.querySelector('#download-qr').addEventListener('click',()=>{
+  const canvas=preview.querySelector('canvas');if(!canvas)return;
+  const link=document.createElement('a');link.download='olyra-qr-code.png';link.href=canvas.toDataURL('image/png');link.click();
+});
+</script>
+</body></html>
